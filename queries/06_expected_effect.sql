@@ -29,8 +29,10 @@ WHERE o.order_status <> 'delivered'
    OR o.order_delivered_customer_date IS NULL
 GROUP BY o.order_status
 ORDER BY n_orders DESC;
+
 -- 2-1. shipped 주문은 '멈춘' 것인가, 데이터가 끝날 때 아직 배송 중이었나?
 --      예정 배송일이 데이터 마지막 도착일보다 이전이면 → 이미 늦었는데 도착 기록이 없는 것
+
 SELECT COUNT(*)                                          AS n_shipped,
        SUM(o.order_estimated_delivery_date < m.last_date) AS past_estimate,
        MIN(DATE(o.order_purchase_timestamp))              AS first_purchase,
