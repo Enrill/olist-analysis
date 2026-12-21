@@ -1,0 +1,114 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
+  "name": "p3_scatter",
+  "position": {
+    "x": 660,
+    "y": 80,
+    "z": 2,
+    "width": 600,
+    "height": 620,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_orders"
+                    }
+                  },
+                  "Property": "seller_short"
+                }
+              },
+              "queryRef": "bi_orders.seller_short",
+              "nativeQueryRef": "seller_short"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_orders"
+                    }
+                  },
+                  "Property": "지연률"
+                }
+              },
+              "queryRef": "bi_orders.지연률",
+              "nativeQueryRef": "지연률"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_orders"
+                    }
+                  },
+                  "Property": "낮은 리뷰 비율"
+                }
+              },
+              "queryRef": "bi_orders.낮은 리뷰 비율",
+              "nativeQueryRef": "낮은 리뷰 비율"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_orders"
+                    }
+                  },
+                  "Property": "주문 수"
+                }
+              },
+              "queryRef": "bi_orders.주문 수",
+              "nativeQueryRef": "주문 수"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'판매자별 지연률 × 낮은 리뷰 비율 (크기 = 주문 수)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

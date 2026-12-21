@@ -1,0 +1,175 @@
+table bi_orders
+
+	/// 기간 내 전체 주문
+	measure '주문 수' = COUNTROWS(bi_orders)
+		formatString: #,0
+
+	/// 분모: 전체 주문
+	measure '배송 완료율' = DIVIDE(SUM(bi_orders[delivered]), [주문 수])
+		formatString: 0.0%
+
+	/// 분모: 배송 완료 주문
+	measure '지연률' = AVERAGE(bi_orders[late])
+		formatString: 0.0%
+
+	measure '지연 주문 수' = SUM(bi_orders[late])
+		formatString: #,0
+
+	/// 분모: 판매자 1명·인계일 있는 주문
+	measure '인계 지연률' = AVERAGE(bi_orders[handoff_late])
+		formatString: 0.0%
+
+	/// 분모: 리뷰가 있는 주문
+	measure '낮은 리뷰 비율' = AVERAGE(bi_orders[low])
+		formatString: 0.0%
+
+	/// 분모: 리뷰가 있는 주문
+	measure '평균 리뷰 점수' = AVERAGE(bi_orders[review_score])
+		formatString: 0.00
+
+	/// 배송 완료 주문의 구매→도착 일수
+	measure '평균 배송일' = AVERAGE(bi_orders[delivery_days])
+		formatString: 0.0
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column purchase_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: purchase_date
+		formatString: yyyy-mm-dd
+
+	column purchase_month
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: purchase_month
+		formatString: yyyy-mm-dd
+
+	column order_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column delivery_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: delivery_group
+		sortByColumn: delivery_group_order
+
+	column delivered
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delivered
+
+	column late
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: late
+
+	column delay_days
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delay_days
+
+	column delivery_days
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column seller_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column seller_short
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_short
+
+	column seller_30
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_30
+
+	column handoff_late
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: handoff_late
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column category_300
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_300
+
+	column customer_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column seller_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	column n_items
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: n_items
+
+	column price
+		dataType: double
+		summarizeBy: none
+		sourceColumn: price
+
+	column freight
+		dataType: double
+		summarizeBy: none
+		sourceColumn: freight
+
+	column has_review
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: has_review
+
+	column review_score
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column low
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: low
+
+	column month_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_label
+
+	column delivery_group_order
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delivery_group_order
+		isHidden
+
+	partition bi_orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\bi_orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"order_id", type text}, {"purchase_date", type date}, {"purchase_month", type date}, {"order_status", type text}, {"delivery_group", type text}, {"delivered", Int64.Type}, {"late", Int64.Type}, {"delay_days", Int64.Type}, {"delivery_days", Int64.Type}, {"seller_id", type text}, {"seller_short", type text}, {"seller_30", type text}, {"handoff_late", Int64.Type}, {"category", type text}, {"category_300", type text}, {"customer_state", type text}, {"seller_state", type text}, {"n_items", Int64.Type}, {"price", type number}, {"freight", type number}, {"has_review", Int64.Type}, {"review_score", Int64.Type}, {"low", Int64.Type}}),
+				    Period = Table.SelectRows(Typed, each [purchase_month] >= #date(2017, 1, 1) and [purchase_month] <= #date(2018, 8, 1)),
+				    MonthLabel = Table.AddColumn(Period, "month_label", each Date.ToText([purchase_month], "yyyy-MM"), type text),
+				    GroupOrder = Table.AddColumn(MonthLabel, "delivery_group_order",
+				        each if [delivery_group] = "정시" then 1 else if [delivery_group] = "지연" then 2 else 3, Int64.Type)
+				in
+				    GroupOrder

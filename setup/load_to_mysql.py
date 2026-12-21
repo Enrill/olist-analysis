@@ -30,9 +30,13 @@ FILES = {  # 테이블 이름: CSV 파일
 BATCH = 5000
 
 password = os.environ.get("MYSQL_PWD") or getpass.getpass("MySQL root 비밀번호: ")
+if not password.isascii():  # 입력창이 한글 모드면 영문 비밀번호가 한글로 들어간다
+    raise SystemExit("비밀번호에 한글이 들어갔습니다. [한/영] 키로 영문 모드로 바꾼 뒤 다시 실행하세요.")
 con = pymysql.connect(host="127.0.0.1", port=3306, user="root", password=password, charset="utf8mb4")
 cur = con.cursor()
 cur.execute("CREATE DATABASE IF NOT EXISTS olist CHARACTER SET utf8mb4")
+# Workbench 등으로 olist를 먼저 만들었으면 utf8(3바이트)일 수 있다 → 리뷰의 이모지가 안 들어가므로 바꿔 둔다
+cur.execute("ALTER DATABASE olist CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci")
 cur.execute("USE olist")
 
 schema = (ROOT / "setup" / "00_schema.sql").read_text(encoding="utf-8")
